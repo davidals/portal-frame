@@ -20,3 +20,11 @@ Photos from Unsplash, used under the Unsplash License (https://unsplash.com/lice
   03_forest.jpg     Jordan McQueen     https://unsplash.com/photos/93g2k8D1Mi8
   04_waterfall.jpg  Andrew Coelho      https://unsplash.com/photos/VB-w_3dnyvI
   05_valley.jpg     Christian Joudrey  https://unsplash.com/photos/mWRR1xj95hg
+
+City list for photo place captions (app/assets/cities.tsv.gzip) — made by
+tools/gen_cities.py from the GeoNames "cities15000" data set:
+  Homepage:    https://www.geonames.org/
+  License:     Creative Commons Attribution 4.0 International (CC BY 4.0)
+               https://creativecommons.org/licenses/by/4.0/
+  Changes:     only the name, country code and coordinates (rounded to 3 decimals)
+               of each city are kept; city sections and historical places are removed.

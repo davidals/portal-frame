@@ -63,6 +63,10 @@ on as the screensaver.
 - 🗂️ **Dropbox folders** — plays a private folder from your own Dropbox, with all of its subfolders,
   through a read-only login. Each photo shows one time each day, and over time all of them show.
   Needs a build with a Dropbox app key (see [INSTALL.md](INSTALL.md#or--show-a-folder-from-your-dropbox)).
+  - 🗑️ **Hide a photo** — tap the trash icon on the screensaver, and Frame never shows that photo again.
+    Review the hidden photos on your phone, then delete them in Dropbox or show them again.
+  - 📍 **Place captions** — "May 2023 · Rhodes, Greece" for photos with a GPS location. Frame finds the
+    city in an offline list, so your photo locations stay private.
 - 📱 **Add photos from a phone** — scan Frame's on-screen QR with any phone on the same Wi‑Fi, pick
   photos from your camera roll in the browser, and they appear on the frame instantly and stay in the
   rotation. No app, no account, no cloud — the photos go straight from your phone to the Portal.

@@ -94,6 +94,10 @@ class SlideshowComposeActivity : ComponentActivity() {
         controller = SlideshowController(this, root, loader).apply {
             // Record shown Dropbox photos, so each one shows only one time each day.
             onShown = { id -> if (DropboxSource.isSlideId(id)) DropboxSeen.mark(this@SlideshowComposeActivity, id) }
+            // "City, Country" after the date, for Dropbox photos with a GPS location.
+            placeOf = { id ->
+                if (DropboxSource.isSlideId(id)) DropboxPlaces.label(this@SlideshowComposeActivity, id) else null
+            }
             setOnDismiss {
                 // Tap dismisses the screensaver. The dream launched us in our own task
                 // (FLAG_ACTIVITY_NEW_TASK) on top of whatever app the user had open, so

@@ -732,11 +732,11 @@
         <error line="71" column="65" source="standard:function-signature" />
         <error line="84" column="29" source="standard:multiline-expression-wrapping" />
         <error line="94" column="22" source="standard:multiline-expression-wrapping" />
-        <error line="146" column="1" source="standard:indent" />
-        <error line="186" column="23" source="standard:argument-list-wrapping" />
-        <error line="186" column="39" source="standard:argument-list-wrapping" />
-        <error line="259" column="31" source="standard:multiline-expression-wrapping" />
-        <error line="300" column="22" source="standard:multiline-expression-wrapping" />
+        <error line="150" column="1" source="standard:indent" />
+        <error line="190" column="23" source="standard:argument-list-wrapping" />
+        <error line="190" column="39" source="standard:argument-list-wrapping" />
+        <error line="263" column="31" source="standard:multiline-expression-wrapping" />
+        <error line="304" column="22" source="standard:multiline-expression-wrapping" />
     </file>
     <file name="src/com/portalhacks/frame/SlideshowController.kt">
         <error line="68" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -826,56 +826,56 @@
         <error line="1088" column="49" source="standard:function-signature" />
         <error line="1088" column="65" source="standard:function-signature" />
         <error line="1088" column="89" source="standard:function-signature" />
-        <error line="1193" column="28" source="standard:multiline-expression-wrapping" />
-        <error line="1216" column="18" source="standard:multiline-expression-wrapping" />
-        <error line="1252" column="30" source="standard:function-signature" />
-        <error line="1252" column="41" source="standard:function-signature" />
-        <error line="1252" column="53" source="standard:function-signature" />
-        <error line="1260" column="18" source="standard:multiline-expression-wrapping" />
-        <error line="1333" column="27" source="standard:function-signature" />
-        <error line="1333" column="39" source="standard:function-signature" />
-        <error line="1333" column="54" source="standard:function-signature" />
-        <error line="1377" column="36" source="standard:function-signature" />
-        <error line="1377" column="45" source="standard:function-signature" />
-        <error line="1377" column="57" source="standard:function-signature" />
-        <error line="1436" column="1" source="standard:no-empty-first-line-in-class-body" />
-        <error line="1437" column="21" source="standard:function-signature" />
-        <error line="1437" column="30" source="standard:function-signature" />
-        <error line="1437" column="38" source="standard:function-signature" />
-        <error line="1454" column="24" source="standard:function-signature" />
-        <error line="1454" column="32" source="standard:function-signature" />
-        <error line="1454" column="40" source="standard:function-signature" />
-        <error line="1454" column="51" source="standard:function-signature" />
-        <error line="1454" column="69" source="standard:function-signature" />
-        <error line="1474" column="31" source="standard:function-signature" />
-        <error line="1474" column="41" source="standard:function-signature" />
-        <error line="1474" column="52" source="standard:function-signature" />
-        <error line="1474" column="61" source="standard:function-signature" />
-        <error line="1474" column="71" source="standard:function-signature" />
-        <error line="1475" column="29" source="standard:if-else-wrapping" />
-        <error line="1475" column="32" source="standard:if-else-wrapping" />
-        <error line="1475" column="49" source="standard:if-else-wrapping" />
-        <error line="1475" column="52" source="standard:if-else-wrapping" />
-        <error line="1475" column="57" source="standard:if-else-wrapping" />
-        <error line="1591" column="25" source="standard:multiline-expression-wrapping" />
-        <error line="1611" column="29" source="standard:multiline-expression-wrapping" />
-        <error line="1620" column="31" source="standard:multiline-expression-wrapping" />
-        <error line="1637" column="27" source="standard:multiline-expression-wrapping" />
-        <error line="1668" column="20" source="standard:argument-list-wrapping" />
-        <error line="1668" column="27" source="standard:argument-list-wrapping" />
-        <error line="1693" column="31" source="standard:multiline-expression-wrapping" />
-        <error line="1716" column="31" source="standard:multiline-expression-wrapping" />
-        <error line="1796" column="28" source="standard:multiline-expression-wrapping" />
-        <error line="1827" column="33" source="standard:multiline-expression-wrapping" />
-        <error line="1870" column="34" source="standard:argument-list-wrapping" />
-        <error line="1870" column="51" source="standard:argument-list-wrapping" />
-        <error line="1870" column="68" source="standard:argument-list-wrapping" />
-        <error line="1871" column="34" source="standard:argument-list-wrapping" />
-        <error line="1871" column="51" source="standard:argument-list-wrapping" />
-        <error line="1882" column="9" source="standard:blank-line-before-declaration" />
-        <error line="1883" column="1" source="standard:spacing-between-declarations-with-annotations" />
-        <error line="1883" column="9" source="standard:blank-line-before-declaration" />
-        <error line="1916" column="9" source="standard:spacing-between-declarations-with-comments" />
+        <error line="1196" column="28" source="standard:multiline-expression-wrapping" />
+        <error line="1219" column="18" source="standard:multiline-expression-wrapping" />
+        <error line="1255" column="30" source="standard:function-signature" />
+        <error line="1255" column="41" source="standard:function-signature" />
+        <error line="1255" column="53" source="standard:function-signature" />
+        <error line="1263" column="18" source="standard:multiline-expression-wrapping" />
+        <error line="1336" column="27" source="standard:function-signature" />
+        <error line="1336" column="39" source="standard:function-signature" />
+        <error line="1336" column="54" source="standard:function-signature" />
+        <error line="1380" column="36" source="standard:function-signature" />
+        <error line="1380" column="45" source="standard:function-signature" />
+        <error line="1380" column="57" source="standard:function-signature" />
+        <error line="1439" column="1" source="standard:no-empty-first-line-in-class-body" />
+        <error line="1440" column="21" source="standard:function-signature" />
+        <error line="1440" column="30" source="standard:function-signature" />
+        <error line="1440" column="38" source="standard:function-signature" />
+        <error line="1457" column="24" source="standard:function-signature" />
+        <error line="1457" column="32" source="standard:function-signature" />
+        <error line="1457" column="40" source="standard:function-signature" />
+        <error line="1457" column="51" source="standard:function-signature" />
+        <error line="1457" column="69" source="standard:function-signature" />
+        <error line="1477" column="31" source="standard:function-signature" />
+        <error line="1477" column="41" source="standard:function-signature" />
+        <error line="1477" column="52" source="standard:function-signature" />
+        <error line="1477" column="61" source="standard:function-signature" />
+        <error line="1477" column="71" source="standard:function-signature" />
+        <error line="1478" column="29" source="standard:if-else-wrapping" />
+        <error line="1478" column="32" source="standard:if-else-wrapping" />
+        <error line="1478" column="49" source="standard:if-else-wrapping" />
+        <error line="1478" column="52" source="standard:if-else-wrapping" />
+        <error line="1478" column="57" source="standard:if-else-wrapping" />
+        <error line="1598" column="25" source="standard:multiline-expression-wrapping" />
+        <error line="1618" column="29" source="standard:multiline-expression-wrapping" />
+        <error line="1627" column="31" source="standard:multiline-expression-wrapping" />
+        <error line="1644" column="27" source="standard:multiline-expression-wrapping" />
+        <error line="1675" column="20" source="standard:argument-list-wrapping" />
+        <error line="1675" column="27" source="standard:argument-list-wrapping" />
+        <error line="1700" column="31" source="standard:multiline-expression-wrapping" />
+        <error line="1723" column="31" source="standard:multiline-expression-wrapping" />
+        <error line="1803" column="28" source="standard:multiline-expression-wrapping" />
+        <error line="1834" column="33" source="standard:multiline-expression-wrapping" />
+        <error line="1877" column="34" source="standard:argument-list-wrapping" />
+        <error line="1877" column="51" source="standard:argument-list-wrapping" />
+        <error line="1877" column="68" source="standard:argument-list-wrapping" />
+        <error line="1878" column="34" source="standard:argument-list-wrapping" />
+        <error line="1878" column="51" source="standard:argument-list-wrapping" />
+        <error line="1889" column="9" source="standard:blank-line-before-declaration" />
+        <error line="1890" column="1" source="standard:spacing-between-declarations-with-annotations" />
+        <error line="1890" column="9" source="standard:blank-line-before-declaration" />
+        <error line="1923" column="9" source="standard:spacing-between-declarations-with-comments" />
     </file>
     <file name="src/com/portalhacks/frame/Theme.kt">
         <error line="38" column="17" source="standard:multiline-expression-wrapping" />

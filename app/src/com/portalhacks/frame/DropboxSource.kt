@@ -66,6 +66,7 @@ internal object DropboxSource : PhotoProvider {
                 hidden = DropboxHidden.ids(ctx),
             )
         if (today.newDay) startNewDay(ctx, lib, today)
+        DropboxPlaces.preload(ctx)
         val slides = today.ids.mapNotNull { lib.entry(it) }.map { Slide(SCHEME + it.id, null, it.timeMs) }
         return Album(titleOf(path), slides)
     }
@@ -237,14 +238,17 @@ internal object DropboxCache {
         id: String,
     ): Boolean {
         val f = ImageLoader.cacheFile(ctx, id)
-        if (f.exists() && f.length() > 0L) return true
-        return try {
-            val token = DropboxAuth.accessToken(ctx)
-            DropboxApi.downloadThumbnail(token, id.removePrefix(DropboxSource.SCHEME), f, MAX_IMAGE_BYTES)
-        } catch (e: IOException) {
-            Log.w("PortalFrame", "dropbox download failed $id", e)
-            false
-        }
+        val ok =
+            f.exists() && f.length() > 0L ||
+                try {
+                    val token = DropboxAuth.accessToken(ctx)
+                    DropboxApi.downloadThumbnail(token, id.removePrefix(DropboxSource.SCHEME), f, MAX_IMAGE_BYTES)
+                } catch (e: IOException) {
+                    Log.w("PortalFrame", "dropbox download failed $id", e)
+                    false
+                }
+        if (ok) DropboxPlaces.ensure(ctx, id) // the caption place, before the photo shows
+        return ok
     }
 
     /** Delete the cached files of these photo IDs. Returns how many files it deleted. */

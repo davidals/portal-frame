@@ -1126,6 +1126,9 @@ class SlideshowController(
     /** Called with the ID of each photo when it shows (both photos of a pair). */
     var onShown: ((String) -> Unit)? = null
 
+    /** The place of a photo ("City, Country") for its caption, or null. */
+    var placeOf: ((String) -> String?)? = null
+
     /** Called after a new photo (or pair) is on screen, and when clock-only mode changes. */
     var onFrameShown: (() -> Unit)? = null
 
@@ -1478,10 +1481,14 @@ class SlideshowController(
 
     private fun captionOf(i: Int): String {
         val s = items[i]
-        if (s.caption != null) {
-            return s.caption // explicit override (e.g. an "On this day" badge)
-        }
-        return if (s.timeMs == Slide.NO_DATE) "" else relativeTime(s.timeMs)
+        val base =
+            when {
+                s.caption != null -> s.caption // explicit override (e.g. an "On this day" badge)
+                s.timeMs == Slide.NO_DATE -> ""
+                else -> relativeTime(s.timeMs)
+            }
+        val place = placeOf?.invoke(s.id) ?: return base
+        return if (base.isEmpty()) place else "$base · $place"
     }
 
     /** "Today" / "Yesterday" / "N days|weeks|months ago", or "MMM yyyy" past a year. */
