@@ -55,6 +55,7 @@ internal class DropboxLibrary internal constructor(private val dir: File) {
      *
      * [seen] holds slide IDs (`dropbox:id:…`), the same form as [DropboxSeen]. The index and the
      * deck use Dropbox IDs (`id:…`), so this function changes the form before it compares.
+     * [hidden] (slide IDs too) never goes into the set, and leaves a set that has it.
      */
     @Synchronized
     @Suppress("LongParameterList")
@@ -65,9 +66,11 @@ internal class DropboxLibrary internal constructor(private val dir: File) {
         previousShown: Int,
         delayMs: Long,
         pairs: Boolean,
+        hidden: Set<String> = emptySet(),
         random: Random = Random.Default,
     ): Today {
         val seenIds = seen.mapTo(HashSet()) { it.removePrefix(DropboxSource.SCHEME) }
+        val hiddenIds = hidden.mapTo(HashSet()) { it.removePrefix(DropboxSource.SCHEME) }
         val ids = index.allIds()
         val deck = loadDeck()
         DailyPlan.reconcile(deck, ids, random)
@@ -79,16 +82,16 @@ internal class DropboxLibrary internal constructor(private val dir: File) {
         if (newDay) {
             previous = stored?.optJSONArray("set")?.let(::strings).orEmpty()
             val (year, month, dayOfMonth) = localDate
-            set.addAll(DailyPlan.onThisDay(index.entries(), year, month, dayOfMonth))
+            set.addAll(DailyPlan.onThisDay(index.entries(), year, month, dayOfMonth).filter { it !in hiddenIds })
             val first = maxOf(previousShown, DailyPlan.lookaheadCount(delayMs, pairs))
-            set.addAll(DailyPlan.take(deck, first, set, random))
+            set.addAll(DailyPlan.take(deck, first, set + hiddenIds, random))
         } else {
             previous = stored?.optJSONArray("previous")?.let(::strings).orEmpty()
-            stored?.optJSONArray("set")?.let(::strings)?.filterTo(set) { it in ids }
+            stored?.optJSONArray("set")?.let(::strings)?.filterTo(set) { it in ids && it !in hiddenIds }
         }
         val unseen = set.count { it !in seenIds }
         val more = DailyPlan.topUp(unseen, delayMs, pairs)
-        if (more > 0) set.addAll(DailyPlan.take(deck, more, set, random))
+        if (more > 0) set.addAll(DailyPlan.take(deck, more, set + hiddenIds, random))
 
         saveDeck(deck)
         todayFile.writeText(
@@ -343,25 +346,27 @@ internal object DropboxSeen {
     }
 
     /**
-     * Leave out the Dropbox photos already seen today. If that leaves no Dropbox photos (all
-     * seen, and no top-up because there is no network), keep them all: a repeat is better
-     * than an empty frame.
+     * Leave out the hidden Dropbox photos and the Dropbox photos already seen today. If that
+     * leaves no Dropbox photos (all seen, and no top-up because there is no network), keep the
+     * seen ones: a repeat is better than an empty frame. Hidden photos stay out in all cases.
      */
     fun filter(
         ctx: Context,
         slides: List<Slide>,
     ): List<Slide> {
         if (slides.none { DropboxSource.isSlideId(it.id) }) return slides
-        return unseen(slides, snapshot(ctx))
+        return unseen(slides, snapshot(ctx), DropboxHidden.ids(ctx))
     }
 
     /** The pure rule of [filter]. */
     fun unseen(
         slides: List<Slide>,
         seen: Set<String>,
+        hidden: Set<String> = emptySet(),
     ): List<Slide> {
-        val out = slides.filter { !DropboxSource.isSlideId(it.id) || it.id !in seen }
-        return if (out.any { DropboxSource.isSlideId(it.id) }) out else slides
+        val visible = slides.filter { it.id !in hidden }
+        val out = visible.filter { !DropboxSource.isSlideId(it.id) || it.id !in seen }
+        return if (out.any { DropboxSource.isSlideId(it.id) }) out else visible
     }
 
     private fun refresh(ctx: Context) {

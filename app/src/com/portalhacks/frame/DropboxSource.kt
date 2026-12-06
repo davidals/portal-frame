@@ -49,7 +49,7 @@ internal object DropboxSource : PhotoProvider {
         val path = pathOf(url)
         val lib = DropboxLibrary.forAlbum(ctx, url)
         try {
-            lib.sync(ctx, path)
+            if (lib.sync(ctx, path)) DropboxAlbums.pruneHidden(ctx)
         } catch (e: IOException) {
             if (lib.allIds().isEmpty()) throw e
             Log.w(TAG, "dropbox: sync failed, using the saved index", e)
@@ -63,6 +63,7 @@ internal object DropboxSource : PhotoProvider {
                 previousShown = DropboxSeen.previousDayCount(ctx),
                 delayMs = prefs.getLong(ConfigReceiver.KEY_DELAY_MS, ConfigReceiver.DEFAULT_DELAY_MS),
                 pairs = prefs.getBoolean(ConfigReceiver.KEY_PAIRS, ConfigReceiver.DEFAULT_PAIRS),
+                hidden = DropboxHidden.ids(ctx),
             )
         if (today.newDay) startNewDay(ctx, lib, today)
         val slides = today.ids.mapNotNull { lib.entry(it) }.map { Slide(SCHEME + it.id, null, it.timeMs) }
@@ -251,4 +252,27 @@ internal object DropboxCache {
         ctx: Context,
         ids: Collection<String>,
     ): Int = ids.count { ImageLoader.cacheFile(ctx, it).delete() }
+}
+
+/** The configured Dropbox albums, for lookups across all of them. */
+internal object DropboxAlbums {
+    /** The index entry of the slide [slideId] in any configured Dropbox album, or null. */
+    fun entry(
+        ctx: Context,
+        slideId: String,
+    ): IndexEntry? {
+        val raw = slideId.removePrefix(DropboxSource.SCHEME)
+        return list(ctx).firstNotNullOfOrNull { DropboxLibrary.forAlbum(ctx, it).entry(raw) }
+    }
+
+    /** Remove hidden photos that are no longer in the index of any Dropbox album. */
+    fun pruneHidden(ctx: Context) {
+        val libs = list(ctx).map { DropboxLibrary.forAlbum(ctx, it) }
+        DropboxHidden.prune(ctx) { id -> libs.any { it.entry(id.removePrefix(DropboxSource.SCHEME)) != null } }
+    }
+
+    private fun list(ctx: Context): List<String> {
+        val prefs = ctx.getSharedPreferences(ConfigReceiver.PREFS, Context.MODE_PRIVATE)
+        return Albums.list(prefs).filter { DropboxSource.matches(it) }
+    }
 }

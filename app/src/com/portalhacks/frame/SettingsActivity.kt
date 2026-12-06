@@ -231,6 +231,7 @@ class SettingsActivity : ComponentActivity() {
                 PrimaryBtn("Add album") { gotoPhotos("scan") }
             }
             DropboxCard { tick++ }
+            HiddenPhotosCard()
             DropCard()
             UploadsCard()
         }
@@ -669,6 +670,48 @@ class SettingsActivity : ComponentActivity() {
                 onDisconnected()
             }
             armed = !armed
+        }
+    }
+
+    /**
+     * "Hidden photos (N)": the QR for the phone page `/hidden`, where the user reviews the
+     * photos hidden with the trash icon and deletes them in Dropbox. Only when N > 0.
+     */
+    @Composable
+    private fun HiddenPhotosCard() {
+        val ctx = LocalContext.current
+        val count = remember(resumeTick.intValue) { DropboxHidden.ids(ctx).size }
+        if (count == 0) return
+        var qr by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
+        LaunchedEffect(resumeTick.intValue) {
+            DropServerService.start(ctx)
+            var u = DropServerStatus.url(ctx)
+            var tries = 0
+            while (u == null && tries < 24) {
+                delay(250)
+                u = DropServerStatus.url(ctx)
+                tries++
+            }
+            val ready = u ?: return@LaunchedEffect
+            qr = withContext(Dispatchers.Default) { QrCodes.bitmap(ready.replace("/?k=", "/hidden?k="), 480) }
+        }
+        Card("Hidden photos ($count)") {
+            Body("Scan to review the hidden photos on your phone. Delete them in Dropbox, or show them again.")
+            Spacer(Modifier.height(16.dp))
+            val image = qr
+            if (image == null) {
+                Body(if (DropServerStatus.lanIp() == null) "Connect the frame to Wi-Fi first." else "Starting…")
+            } else {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Box(Modifier.clip(RoundedCornerShape(16.dp)).background(Color.White).padding(16.dp)) {
+                        Image(
+                            bitmap = image.asImageBitmap(),
+                            contentDescription = "QR code to review hidden photos",
+                            modifier = Modifier.width(248.dp).aspectRatio(1f),
+                        )
+                    }
+                }
+            }
         }
     }
 

@@ -104,4 +104,16 @@ class DailyPlanTest {
             DropboxSeen.unseen(listOf(a, b, upload), setOf("dropbox:id:a", "dropbox:id:b")),
         )
     }
+
+    @Test
+    fun playListLeavesOutHiddenPhotosAlsoInTheFallback() {
+        val a = Slide("dropbox:id:a", null)
+        val b = Slide("dropbox:id:b", null)
+        val upload = Slide("/data/uploads/x.jpg", null)
+        val hidden = setOf("dropbox:id:a")
+
+        assertEquals(listOf(b, upload), DropboxSeen.unseen(listOf(a, b, upload), emptySet(), hidden))
+        // All seen: the fallback plays the seen photos again, but not the hidden one.
+        assertEquals(listOf(b, upload), DropboxSeen.unseen(listOf(a, b, upload), setOf("dropbox:id:b"), hidden))
+    }
 }

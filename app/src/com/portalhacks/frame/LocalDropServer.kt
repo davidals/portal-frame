@@ -154,7 +154,7 @@ class LocalDropServer(
                 method == "POST" && path == "/upload" ->
                     if (authed) handleUpload(input, headers, out)
                     else respond(out, 403, HTML, FORBIDDEN.toByteArray())
-                else -> handleOtherRoute(authed, "$method $path", input, headers, out)
+                else -> handleOtherRoute("$method $path", target, input, headers, out)
             }
             out.flush()
         } catch (e: Exception) {
@@ -189,19 +189,42 @@ class LocalDropServer(
      * `POST /dropbox/code` (the code that Dropbox showed). Anything else is 404.
      */
     private fun handleOtherRoute(
-        authed: Boolean,
         route: String,
+        target: String,
         input: BufferedInputStream,
         headers: Map<String, String>,
         out: OutputStream,
     ) {
-        val known = route == "GET /dropbox" || route == "POST /dropbox/code"
+        val known = route == "GET /dropbox" || route == "POST /dropbox/code" || HiddenPhotosPage.handles(route)
         when {
             !known -> respond(out, 404, "text/plain; charset=utf-8", "not found".toByteArray())
-            !authed -> respond(out, 403, HTML, FORBIDDEN.toByteArray())
+            !DropAuth.matches(token, queryParam(target, "k")) -> respond(out, 403, HTML, FORBIDDEN.toByteArray())
             route == "GET /dropbox" -> respond(out, 200, HTML, DropboxLoginPage.page(ctx, token, null))
-            else -> handleDropboxCode(input, headers, out)
+            route == "POST /dropbox/code" -> handleDropboxCode(input, headers, out)
+            else -> handleHidden(route, target, input, headers, out)
         }
+    }
+
+    /** The hidden-photos review page ([HiddenPhotosPage]). */
+    private fun handleHidden(
+        route: String,
+        target: String,
+        input: BufferedInputStream,
+        headers: Map<String, String>,
+        out: OutputStream,
+    ) {
+        val r =
+            when (route) {
+                "GET /hidden" -> HiddenPhotosPage.page(ctx, token)
+                "GET /hidden.csv" -> HiddenPhotosPage.csv(ctx)
+                "GET /hidden/thumb" -> HiddenPhotosPage.thumb(ctx, queryParam(target, "id"))
+                else -> {
+                    val length = headers["content-length"]?.toIntOrNull() ?: -1
+                    val body = if (length in 1..HiddenPhotosPage.MAX_FORM_BYTES) readBody(input, length) else null
+                    HiddenPhotosPage.restore(ctx, token, body ?: ByteArray(0))
+                }
+            }
+        respond(out, r.status, r.type, r.body, r.extra)
     }
 
     private fun handleDropboxCode(

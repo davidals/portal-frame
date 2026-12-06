@@ -24,12 +24,12 @@ class DropboxLibraryTest {
     @Test
     fun seenSlideIdsCountAsSeenAndStartATopUp() {
         val lib = library(5000)
-        val first = lib.today("2026-12-06", Triple(2026, 12, 6), emptySet(), 0, delayMs, false, Random(1))
+        val first = lib.today("2026-12-06", Triple(2026, 12, 6), emptySet(), 0, delayMs, false, random = Random(1))
         assertEquals(900, first.ids.size)
 
         // DropboxSeen stores slide IDs ("dropbox:id:…"), not Dropbox IDs ("id:…").
         val seen = first.ids.take(600).mapTo(HashSet()) { DropboxSource.SCHEME + it }
-        val later = lib.today("2026-12-06", Triple(2026, 12, 6), seen, 0, delayMs, false, Random(2))
+        val later = lib.today("2026-12-06", Triple(2026, 12, 6), seen, 0, delayMs, false, random = Random(2))
 
         assertEquals(900 + 600, later.ids.size)
         assertEquals(900, later.ids.count { DropboxSource.SCHEME + it !in seen })
@@ -39,11 +39,22 @@ class DropboxLibraryTest {
     @Test
     fun aNewDayStartsWithASetAsLargeAsYesterdaysCount() {
         val lib = library(5000)
-        lib.today("2026-12-06", Triple(2026, 12, 6), emptySet(), 0, delayMs, false, Random(1))
+        lib.today("2026-12-06", Triple(2026, 12, 6), emptySet(), 0, delayMs, false, random = Random(1))
 
-        val next = lib.today("2026-12-07", Triple(2026, 12, 7), emptySet(), 2000, delayMs, false, Random(2))
+        val next = lib.today("2026-12-07", Triple(2026, 12, 7), emptySet(), 2000, delayMs, false, random = Random(2))
 
         assertTrue(next.newDay)
         assertEquals(2000, next.ids.size)
+    }
+
+    @Test
+    fun hiddenPhotosNeverGoIntoTheSet() {
+        val lib = library(1000)
+        val hidden = (1..500).mapTo(HashSet()) { "${DropboxSource.SCHEME}id:$it" }
+
+        val today = lib.today("2026-12-06", Triple(2026, 12, 6), emptySet(), 0, delayMs, false, hidden, random = Random(1))
+
+        assertEquals(500, today.ids.size)
+        assertTrue(today.ids.none { DropboxSource.SCHEME + it in hidden })
     }
 }

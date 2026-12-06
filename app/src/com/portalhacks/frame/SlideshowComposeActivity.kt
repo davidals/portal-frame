@@ -108,9 +108,28 @@ class SlideshowComposeActivity : ComponentActivity() {
                 startActivity(Intent(this@SlideshowComposeActivity, SettingsActivity::class.java))
             }
         }
+        // The trash icon (top left) hides a Dropbox photo for good. It goes on top of the
+        // controller's touch overlay, so a tap on it does not close the screensaver.
+        val hide =
+            HideControls(
+                this,
+                root,
+                controller,
+                canHide = { DropboxSource.isSlideId(it) },
+                onHide = { slide -> hidePhoto(slide) },
+                onUndo = { slide -> DropboxHidden.unhide(this, slide.id) },
+            )
+        controller.onFrameShown = { hide.update() }
         setContent {
             AndroidView(factory = { root }, modifier = Modifier.fillMaxSize())
         }
+    }
+
+    /** Save [slide] in the hidden list, with its Dropbox path for the review page. */
+    private fun hidePhoto(slide: Slide) {
+        val path = DropboxAlbums.entry(this, slide.id)?.path.orEmpty()
+        DropboxHidden.hide(this, HiddenPhoto(slide.id, path, slide.timeMs, System.currentTimeMillis()))
+        currentIds = currentIds.filter { it != slide.id }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

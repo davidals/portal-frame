@@ -1043,6 +1043,7 @@ class SlideshowController(
                 showImmediate(index) // resume photos + auto-advance
             }
         }
+        onFrameShown?.invoke()
     }
 
     /** Swap the photo source at runtime (e.g. bundled samples -> album). */
@@ -1125,6 +1126,48 @@ class SlideshowController(
     /** Called with the ID of each photo when it shows (both photos of a pair). */
     var onShown: ((String) -> Unit)? = null
 
+    /** Called after a new photo (or pair) is on screen, and when clock-only mode changes. */
+    var onFrameShown: (() -> Unit)? = null
+
+    /** The photo on screen: one slide, or two for a pair. Empty in clock-only mode. */
+    fun currentPhotos(): List<Slide> {
+        if (clockOnly || items.isEmpty() || index !in items.indices) return emptyList()
+        val j = if (curIsPair) pairWith(index) else -1
+        return if (j >= 0) listOf(items[index], items[j]) else listOf(items[index])
+    }
+
+    /** True when the screen is taller than wide (a pair is then stacked top and bottom). */
+    fun isScreenPortrait(): Boolean = screenPortrait
+
+    /**
+     * Remove the photo [id] from the play list and show the next photo. Returns its old
+     * position (for [restorePhoto]), or -1 if it is not in the list.
+     */
+    fun removePhoto(id: String): Int {
+        val p = items.indexOfFirst { it.id == id }
+        if (p < 0) return -1
+        items.removeAt(p)
+        if (items.isEmpty()) {
+            handler.removeCallbacks(autoTick)
+            blank()
+            return p
+        }
+        if (p < index) index--
+        if (index >= items.size) index = 0
+        transitionTo(index, SWIPE_FADE_MS)
+        return p
+    }
+
+    /** Put [slide] back at [position] (after an undo) and show it. */
+    fun restorePhoto(
+        slide: Slide,
+        position: Int,
+    ) {
+        val p = position.coerceIn(0, items.size)
+        items.add(p, slide)
+        transitionTo(p, SWIPE_FADE_MS)
+    }
+
     /** The id of the photo currently displayed, or null if there isn't one. */
     fun currentId(): String? = items.getOrNull(index)?.id
 
@@ -1186,6 +1229,7 @@ class SlideshowController(
                 if (isPair) {
                     noteShown(j)
                 }
+                onFrameShown?.invoke()
                 hideShimmer()
                 kbPath = newKenBurnsPath(b)
                 applyKenBurnsStart(back, kbPath)
@@ -1234,6 +1278,7 @@ class SlideshowController(
             if (isPair) {
                 noteShown(j)
             }
+            onFrameShown?.invoke()
             hideShimmer()
             // Incoming image shows the path's START transform during the fade; when it
             // settles onto `back` we hand off at the same transform and animate to the end.
