@@ -74,6 +74,11 @@ class ImageLoader(context: Context) {
             cb.onLoaded(cached)
             return
         }
+        // A late request after shutdown() (e.g. an album fetch that ends after Settings
+        // closed) has no screen to show on. Drop it: execute() would throw and crash the app.
+        if (io.isShutdown) {
+            return
+        }
         io.execute {
             val bmp = loadSync(id, reqW, reqH, zoomFill)
             if (bmp != null) {
@@ -86,7 +91,7 @@ class ImageLoader(context: Context) {
     /** Warm the cache for an id without a UI callback. */
     fun prefetch(id: String, reqW: Int, reqH: Int, zoomFill: Boolean) {
         val key = fillKey(id, zoomFill)
-        if (mem.get(key) != null) {
+        if (mem.get(key) != null || io.isShutdown) {
             return
         }
         io.execute {

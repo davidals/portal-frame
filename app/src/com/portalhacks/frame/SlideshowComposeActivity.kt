@@ -327,9 +327,10 @@ class SlideshowComposeActivity : ComponentActivity() {
         private const val TAG = "PortalFrame"
         private const val REFRESH_INTERVAL_MS = 20 * 60 * 1000L // 20 min
 
-        // Lux thresholds for clock-only mode, with hysteresis to avoid flicker near the edge.
-        private const val LOW_LUX = 8f
-        private const val HIGH_LUX = 25f
+        // Lux thresholds for clock-only mode: the clock at 3 lux or less, photos above 3 lux.
+        // The Portal's light sensor reports whole lux values, so "above 3" is 4 or more.
+        private const val LOW_LUX = 3f
+        private const val HIGH_LUX = 4f
 
         private fun idsOf(slides: List<Slide>): List<String> {
             val ids = ArrayList<String>(slides.size)
